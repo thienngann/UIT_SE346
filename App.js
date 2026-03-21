@@ -1,20 +1,59 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { useContext } from "react";
+import ProfileScreen from './screens/ProfileScreen';
+import RegisterScreen from './screens/RegisterScreen';
+import LoginScreen from './screens/LoginScreen';
+import HomeScreen from './screens/HomeScreen';
+import SettingsScreen from './screens/SettingsScreen';
 
-export default function App() {
+import { userContext, UserProvider } from "./context/userContext";
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { NavigationContainer } from '@react-navigation/native';
+import { createDrawerNavigator } from "@react-navigation/drawer";
+
+const Stack = createNativeStackNavigator();
+const Drawer = createDrawerNavigator();
+
+function AppNavigation() {
+  const { user } = useContext(userContext);
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
+    <NavigationContainer>
+      {
+        user ? (
+          <Drawer.Navigator>
+            <Drawer.Screen
+              name="Home"
+              component={HomeScreen}
+              options={{ headerShown: false }}
+            />
+            <Drawer.Screen
+              name="Profile"
+              component={ProfileScreen}
+            />
+            <Drawer.Screen
+              name="Settings"
+              component={SettingsScreen}
+            />
+          </Drawer.Navigator>
+        ) : (
+          <Stack.Navigator>
+            <Stack.Screen name="Login Screen" component={LoginScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="Register Screen" component={RegisterScreen} options={{ headerShown: false }} />
+          </Stack.Navigator>
+        )}
+    </NavigationContainer>
+  )
+
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+export default function App() {
+
+  // const [user, setUser] = useState(null);
+  // const [listUser, setListUser] = useState([]);
+  return (
+    <UserProvider>
+      <AppNavigation />
+    </UserProvider>
+  );
+
+}
+
