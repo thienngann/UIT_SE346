@@ -86,5 +86,17 @@ export default StyleSheet.create({
         height: 200,
         borderRadius: 10,
         marginTop: 5
-    }
+    },
+    modalContent: {
+        width: '85%',
+        backgroundColor: 'white',
+        borderRadius: 20,
+        padding: 25,
+        // alignItems: 'center',
+        elevation: 5, // Đổ bóng cho Android
+        shadowColor: '#000', // Đổ bóng cho iOS
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.25,
+        shadowRadius: 4,
+    },
 })

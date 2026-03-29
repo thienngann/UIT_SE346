@@ -13,7 +13,7 @@ export default function RegisterScreen({ navigation }) {
     const [password, setPassword] = useState("");
     const [cfpassword, setCfpassword] = useState("");
 
-    const { listUser, setListUser } = useContext(userContext);
+    const { listUser, setListUser, addUser } = useContext(userContext);
 
     const posts = [
         {
@@ -48,7 +48,7 @@ export default function RegisterScreen({ navigation }) {
         },
     ]
 
-    const handleRegister = () => {
+    const handleRegister = async () => {
         if (!name || !email || !password || !cfpassword) {
             alert("Please fill all fields");
             return;
@@ -67,17 +67,21 @@ export default function RegisterScreen({ navigation }) {
             email: email,
             password: password,
             address: "",
-            avaURL: "https://hinhnenpowerpoint.app/wp-content/uploads/2025/07/avatar-con-gian-cute.jpg",
+            urlAva: "https://hinhnenpowerpoint.app/wp-content/uploads/2025/07/avatar-con-gian-cute.jpg",
             description: "",
-            posts: posts
+            //  posts: posts
         };
-        //  const updatedList = [...listUser, user];
-        //  AsyncStorage.setItem('list_user', JSON.stringify(updatedList))
-        setListUser([...listUser, user]);
-        alert("Register Successfully");
-        navigation.navigate("Login Screen");
-    };
 
+        try {
+            await addUser(user);
+            alert("Register Successfully");
+            console.log(user);
+            navigation.navigate("Login Screen");
+        } catch (error) {
+            alert("Registration failed!");
+            console.log(error);
+        }
+    };
     return (
         <View style={{ flex: 1, justifyContent: 'center' }} >
             <View style={styles.container}>

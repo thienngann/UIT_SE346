@@ -7,20 +7,22 @@ import { userContext } from "../context/userContext";
 
 export default function LoginScreen({ navigation }) {
 
-    const { setUser, listUser } = useContext(userContext);
+    const { setUser, listUser, getInforUser } = useContext(userContext);
     const [emailInput, setEmailInput] = useState("");
     const [passwordInput, setPasswordInput] = useState("");
 
-    const handleLogin = () => {
+    const handleLogin = async () => {
         if (!emailInput || !passwordInput) {
             alert("Please fill all fields");
             return;
         }
-        const user = listUser.find(u => u.email === emailInput && u.password === passwordInput);
-
-        if (user) {
+        const user = await getInforUser(emailInput);
+        //  console.log(user);
+        // const foundUser = result[0];
+        if (user && user.password === passwordInput) {
+        // console.log("User hợp lệ:", user);
             setUser(user);
-            // navigation.navigate("Home Screen");
+            alert("Login Success!");
 
         } else {
             alert("Wrong email or password");

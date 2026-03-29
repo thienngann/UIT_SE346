@@ -8,24 +8,33 @@ import styles from "../styles/AuthStyle";
 export default function ProfileScreen({ navigation, route }) {
 
     // const { user } = route.params;
-    const { user, setUser, setListUser } = useContext(userContext);
+    const { user, setUser, setListUser, updateUser, setListPost, updatePost } = useContext(userContext);
 
     const [name, setName] = useState(user.name);
-    const [avaURL, setavaURL] = useState(user.avaURL);
+    const [urlAva, setUrlAva] = useState(user.urlAva);
     const [address, setAddress] = useState(user.address);
     const [description, setDescription] = useState(user.description);
 
-    const handleSave = () => {
-        const updateUser = {
+    const handleSave = async () => {
+        const userData = {
             ...user,
             name: name,
-            avaURL: avaURL,
+            urlAva: urlAva,
             address: address,
             description: description
         };
-        setUser(updateUser);
-        setListUser(prev => prev.map(u => u.email === user.email ? updateUser : u));
-        alert("Saved");
+
+        try {
+            await updateUser(userData);
+            await updatePost(userData);
+            setUser(userData);
+            setListPost(prev => prev.map(p => p.userId === user.userId ? { ...p, userUrlAva: userData.urlAva } : p));
+            setListUser(prev => prev.map(u => u.email === user.email ? userData : u));
+            alert("Save successfully");
+        } catch (error) {
+            console.error("Lỗi khi lưu:", error);
+            alert("Save failed");
+        }
     }
 
     return (
@@ -44,7 +53,7 @@ export default function ProfileScreen({ navigation, route }) {
 
                     <View style={[styles.imageFrame, { width: 100, height: 100 }]}>
                         <Image
-                            source={{ uri: avaURL }}
+                            source={{ uri: urlAva }}
                             style={{ width: "100%", height: "100%" }} />
                     </View>
                 </View>
@@ -55,7 +64,8 @@ export default function ProfileScreen({ navigation, route }) {
                     <TextInput
                         style={styles.textInput}
                         value={user.name}
-                        onChangeText={(text) => setName(text)} />
+                        onChangeText={(text) => setName(text)}
+                        editable={false} />
 
                 </View>
 
@@ -79,8 +89,8 @@ export default function ProfileScreen({ navigation, route }) {
                     <Text style={styles.text}>Avatar URL </Text>
                     <TextInput
                         style={styles.textInput}
-                        value={avaURL}
-                        onChangeText={(text) => setavaURL(text)} />
+                        value={urlAva}
+                        onChangeText={(text) => setUrlAva(text)} />
                 </View>
 
                 <View style={styles.containerChild}>

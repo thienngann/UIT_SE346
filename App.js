@@ -46,9 +46,6 @@ function AppNavigation() {
 }
 
 export default function App() {
-
-  // const [user, setUser] = useState(null);
-  // const [listUser, setListUser] = useState([]);
   return (
     <UserProvider>
       <AppNavigation />
