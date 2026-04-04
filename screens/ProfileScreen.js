@@ -7,14 +7,13 @@ import styles from "../styles/AuthStyle";
 
 export default function ProfileScreen({ navigation, route }) {
 
-    // const { user } = route.params;
-    const { user, setUser, setListUser, updateUser, setListPost, updatePost } = useContext(userContext);
-
+    const { user, setUser } = useContext(userContext);
     const [name, setName] = useState(user.name);
     const [urlAva, setUrlAva] = useState(user.urlAva);
     const [address, setAddress] = useState(user.address);
     const [description, setDescription] = useState(user.description);
 
+    // console.log(user.name);
     const handleSave = async () => {
         const userData = {
             ...user,
@@ -24,8 +23,8 @@ export default function ProfileScreen({ navigation, route }) {
             description: description
         };
 
-        try {
-            await updateUser(userData);
+      /*  try {
+           await updateUser(userData);
             await updatePost(userData);
             setUser(userData);
             setListPost(prev => prev.map(p => p.userId === user.userId ? { ...p, userUrlAva: userData.urlAva } : p));
@@ -34,7 +33,7 @@ export default function ProfileScreen({ navigation, route }) {
         } catch (error) {
             console.error("Lỗi khi lưu:", error);
             alert("Save failed");
-        }
+        }*/
     }
 
     return (
@@ -45,7 +44,6 @@ export default function ProfileScreen({ navigation, route }) {
                     columnGap: 10,
                     alignItems: "center",
                     marginTop: 10
-
                 }]}>
                     <Text style={[styles.textTitle, { fontSize: 25 }]}>
                         {user.name}
@@ -53,7 +51,7 @@ export default function ProfileScreen({ navigation, route }) {
 
                     <View style={[styles.imageFrame, { width: 100, height: 100 }]}>
                         <Image
-                            source={{ uri: urlAva }}
+                            source={{ uri: "https://i.pinimg.com/736x/6f/12/65/6f1265dd6c5354e48446cf2fc7e48800.jpg" }}
                             style={{ width: "100%", height: "100%" }} />
                     </View>
                 </View>

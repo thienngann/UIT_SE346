@@ -1,120 +1,81 @@
 import { createContext, useState, useEffect } from "react";
-import { db_createUserTable, db_createCommentTable, db_findUser, db_insertUserTable, db_insertPostTable, db_insertCommentTable, db_loadListPost, db_loadListComment, db_createPostTable, db_updateUser, db_updatePost, db_updateComment } from "../database/db-local";
+import { api } from "../api/api";
 
 export const userContext = createContext();
 
 export const UserProvider = ({ children }) => {
     const [user, setUser] = useState(null);
+    const [isLoading, setIsLoading] = useState(false);
     const [listUser, setListUser] = useState([]);
     const [listPost, setListPost] = useState([]);
     const [listComment, setListComment] = useState([]);
 
-    useEffect(() => {
-        const initDB = async () => {
-            await db_createUserTable();
-            await db_createPostTable();
-            await db_createCommentTable();
-        }
-        initDB();
-    }, [])
-    const addPost = async (newPost) => {
+    const register = async (userData) => {
+        setIsLoading(true);
         try {
-            await db_insertPostTable(newPost);
-            // setListPost(prev => [...prev, newPost]);
+            const result = await api.register(userData);
+            return { success: true, data: result };
         } catch (e) {
-            console.log("Error: addPost" + e.message);
+            console.error("Context error (register): ", e);
+            return { success: false, data: e };
+        } finally {
+            setIsLoading(false);
         }
+    };
+
+    const login = async (userData) => {
+        setIsLoading(true);
+        try {
+            const result = await api.login(userData);
+            return { success: true, data: result };
+        } catch (e) {
+            console.error("Context error (login): ", e);
+            return { success: false, data: e };
+        } finally {
+            setIsLoading(false);
+        }
+    };
+    const getPost = async () => {
+        setIsLoading(true);
+        try {
+            const result = await api.getPost();
+            return { success: true, data: result };
+        } catch (e) {
+            console.error("Context error (getPost): ", e);
+            return { success: false, data: e };
+        } finally {
+            setIsLoading(false);
+        }        
     }
 
-    const addUser = async (newUser) => {
+    const createPost = async (userData) => {
+        setIsLoading(true);
         try {
-            //  console.log("context", newUser)
-            await db_insertUserTable(newUser);
-            setListUser(prev => [...prev, newUser]);
+            const result = await api.createPost(userData);
+            return { success: true, data: result };
         } catch (e) {
-            console.log("Error: addUser" + e.message);
+            console.error("Context error (createPost): ", e);
+            return { success: false, data: e };
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const deletePost = async (postId, creator_email) => {
+        setIsLoading(true);
+        try {
+            const result = await api.deletePost(postId, creator_email);
+            return { success: true, data: result };
+        } catch (e) {
+            console.error("Context error (deletePost): ", e);
+            return { success: false, data: e };
+        } finally {
+            setIsLoading(false);
         }
     }
-
-    const addComment = async (newComment) => {
-        try {
-            await db_insertCommentTable(newComment);
-            // setListPost(prev => [...prev, newComment]);
-        } catch (e) {
-            console.log("Error: addComment" + e.message);
-        }
-    }
-
-    const loadPost = async () => {
-        try {
-            const result = await db_loadListPost();
-            if (result && result.length > 0) {
-                //  console.log(result);
-                return result;
-            }
-            return [];
-            //setListUser(prev => [...prev, newUser]);
-        } catch (e) {
-            console.log("Error: getPost" + e.message);
-        }
-    }
-
-    const loadComment = async (postId) => {
-        try {
-            const result = await db_loadListComment(postId);
-            if (result && result.length > 0) {
-                //  console.log(result);
-                return result;
-            }
-            return [];
-        } catch (e) {
-            console.log("Error: getComment" + e.message);
-        }
-    }
-
-    const getInforUser = async (emailInput) => {
-        try {
-            const result = await db_findUser(emailInput);
-            //console.log(emailInput);
-            if (result && result.length > 0) {
-                // console.log(result);
-                return result[0];
-            }
-
-            return null;
-            //setListUser(prev => [...prev, newUser]);
-        } catch (e) {
-            console.log("Error: getUser" + e.message);
-        }
-    }
-
-    const updateUser = async (user) => {
-        try {
-            await db_updateUser(user);
-        } catch (e) {
-            console.log("Error: updateUser " + e.message);
-        }
-    }
-
-    const updatePost = async (user) => {
-        try {
-            await db_updatePost(user);
-        } catch (e) {
-            console.log("Error: updatePost " + e.message);
-        }
-    }
-
-    const updateComment = async (user) => {
-        try {
-            await db_updateComment(user);
-        } catch (e) {
-            console.log("Error: updateComment " + e.message);
-        }
-    }
-
 
     return (
-        <userContext.Provider value={{ user, listUser, listPost, listComment, setUser, setListUser, setListPost, setListComment, addUser, addComment, getInforUser, addPost, loadPost, loadComment, updateUser, updatePost, updateComment }}>
+        <userContext.Provider value={{ user, setUser, register, login, getPost, createPost, deletePost }}>
             {children}
         </userContext.Provider>
     )

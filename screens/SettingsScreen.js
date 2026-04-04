@@ -1,10 +1,11 @@
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import styles from "../styles/AuthStyle";
-import { useContext } from "react";
+import { useContext, useEffect, useState } from "react";
 import { userContext } from "../context/userContext";
+import { FlatList } from 'react-native-gesture-handler';
+
 
 export default function SettingsScreen({ navigation }) {
-
     const { setUser } = useContext(userContext);
 
     return (
@@ -12,12 +13,13 @@ export default function SettingsScreen({ navigation }) {
 
             <Pressable
                 style={[styles.pressable, { backgroundColor: 'green', padding: 15, borderRadius: 10 }]}
-                onPress={() => setUser(null)} // Khi setUser(null), App.js sẽ tự nhảy về Login
+                onPress={() => setUser(null)} 
             >
                 <Text style={styles.textPressable}>
                     Logout
                 </Text>
             </Pressable>
         </View>
+
     );
 }

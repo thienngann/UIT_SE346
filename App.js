@@ -42,7 +42,6 @@ function AppNavigation() {
         )}
     </NavigationContainer>
   )
-
 }
 
 export default function App() {
@@ -51,6 +50,5 @@ export default function App() {
       <AppNavigation />
     </UserProvider>
   );
-
 }
 

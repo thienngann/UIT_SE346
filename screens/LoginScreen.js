@@ -7,7 +7,7 @@ import { userContext } from "../context/userContext";
 
 export default function LoginScreen({ navigation }) {
 
-    const { setUser, listUser, getInforUser } = useContext(userContext);
+    const { setUser, login, user } = useContext(userContext);
     const [emailInput, setEmailInput] = useState("");
     const [passwordInput, setPasswordInput] = useState("");
 
@@ -16,16 +16,22 @@ export default function LoginScreen({ navigation }) {
             alert("Please fill all fields");
             return;
         }
-        const user = await getInforUser(emailInput);
-        //  console.log(user);
-        // const foundUser = result[0];
-        if (user && user.password === passwordInput) {
-        // console.log("User hợp lệ:", user);
-            setUser(user);
+        const userData = {
+            email: emailInput,
+            password: passwordInput
+        };
+        const result = await login(userData);
+        if (result.success) {
+            const loggedInUser = {
+                email: emailInput,
+                name: result.data.name,
+            };
+            setUser(loggedInUser); 
             alert("Login Success!");
-
-        } else {
-            alert("Wrong email or password");
+            console.log(result);
+        }
+        else {
+            alert("Login failed");
         }
     }
 
@@ -66,7 +72,6 @@ export default function LoginScreen({ navigation }) {
                         <Text style={styles.textPressable}>
                             Register
                         </Text>
-
                     </Pressable>
                 </View>
             </View>
